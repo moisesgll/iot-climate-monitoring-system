@@ -5,7 +5,7 @@ Author: Moisés Gallardo
 Project Demonstration
 
 Watch the full project demonstration on YouTube
-[![IoT Climate Monitoring System](media/video-thumbnail.jpg)](https://youtu.be/54S3yAZ5cBY)
+[![IoT Climate Monitoring System](media/video-thumbnail.jpg.png)](https://youtu.be/54S3yAZ5cBY)
 
 [Watch the full project demonstration on YouTube](https://youtu.be/54S3yAZ5cBY)
 
