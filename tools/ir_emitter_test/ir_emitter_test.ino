@@ -4,7 +4,7 @@
            to test the YG1006 flame sensor.
 
   COMPONENTS:
-  - Infrared LED
+  - Infrared LED 
   - Push button
 */
 
