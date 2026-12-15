@@ -21,6 +21,7 @@
 #include <DHT.h>
 #include <WiFi.h>
 #include <PubSubClient.h>
+#include "secrets.h"
 
 // ==================================================
 // 1. PINES
@@ -77,16 +78,10 @@ const unsigned long DURACION_PITIDO = 250;
 // COMUNICACION WIFI Y MQTT
 // ==================================================
 
-const char* WIFI_SSID = "Nombre de tu red";
-const char* WIFI_PASSWORD = "Clave de tu red";
 
 // IPv4 DEL PC DONDE ESTA INSTALADO MOSQUITTO
-const char* MQTT_SERVER = "IP del servidor MQTT";
-const int MQTT_PORT = 1883;
 
 // CREDENCIALES CONFIGURADAS EN MOSQUITTO
-const char* MQTT_USER = "Usuario MQTT";
-const char* MQTT_PASSWORD = "Clave MQTT";
 
 // TOPICO DE PUBLICACION
 const char* TOPIC_TELEMETRIA = "climatizacion/telemetria";
