@@ -1,17 +1,20 @@
-oT Climate Monitoring and Control System
-An ESP32-S3-based IoT prototype for environmental monitoring, automatic ventilation control, and real-time alerts. The system measures temperature and relative humidity, monitors gas and smoke levels, detects infrared radiation with a YG1006 sensor, controls a DC fan and an active buzzer, and transmits telemetry over Wi-Fi using MQTT.
+IoT Climate Monitoring and Control System
+An ESP32-S3-based IoT prototype for environmental monitoring, automatic ventilation control, and real-time alerts. The system measures temperature and relative humidity, monitors gas and smoke levels, detects infrared radiation with a YG1006 sensor, controls a 5 V DC fan and an active buzzer, and transmits telemetry over Wi-Fi using MQTT.
 
 Author: Moisés Gallardo
 Project Demonstration
 
 Watch the full project demonstration on YouTube
+[![IoT Climate Monitoring System](media/video-thumbnail.jpg)](https://youtu.be/54S3yAZ5cBY)
+
+[Watch the full project demonstration on YouTube](https://youtu.be/54S3yAZ5cBY)
 
 The video presents the physical prototype, its sensors and actuators, the tested operating conditions, MQTT communication, and the Node-RED dashboard.
 Project Overview
+![Complete IoT prototype](media/project-overview.jpg.jpeg)
 The ESP32-S3 DevKitC-1 is the main controller. It periodically reads the sensors, evaluates the configured conditions, controls a 5 V DC fan and an active buzzer, and publishes telemetry over Wi-Fi using MQTT.
 
 An Eclipse Mosquitto broker receives the MQTT messages. Node-RED subscribes to the telemetry topic, processes the JSON payload, and updates a FlowFuse Dashboard with measurement gauges and system-status indicators.
-
 Main Features
 - Temperature and relative-humidity monitoring with a DHT22 sensor.
 - Gas and smoke indication using an MQ-2 sensor.
@@ -49,9 +52,11 @@ Auxiliary Arduino board and IR emitter	Infrared stimulus for YG1006 testing
 The MQ-2 module is powered at 5 V. Its analog output is connected to the ESP32-S3 ADC through a voltage divider made with two 10 kΩ resistors. This reduces the signal voltage before it reaches the microcontroller input. The firmware reconstructs the MQ-2 module's analog output voltage for telemetry.
 Hardware Implementation
 ESP32-S3 Controller and Sensor Connections
+![ESP32-S3 implementation](media/esp32-implementation.jpg.jpeg)
 The ESP32-S3 performs sensor acquisition, decision logic, fan and buzzer control, and MQTT communication.
 
 Auxiliary Arduino Infrared Test Circuit
+![Arduino infrared emitter test circuit](media/arduino-ir-test.jpg.jpeg)
 A separate Arduino-based test circuit drives an infrared emitter at 38 kHz using a push button. It is used as a test stimulus for the YG1006 sensor; it is not part of the ESP32-S3 firmware or the system's normal operating architecture.
 
 Hardware Pin Configuration
@@ -187,9 +192,9 @@ Repository Structure
 ├── node-red/
 │   └── flows.json
 └── media/
-    ├── project-overview.jpg
-    ├── esp32-implementation.jpg
-    └── arduino-ir-test.jpg
+    ├── project-overview.jpg.jpeg
+    ├── esp32-implementation.jpg.jpeg
+    └── arduino-ir-test.jpg.jpeg
 Installation and Setup
 1. Prepare the ESP32-S3 Firmware
 1. Install Arduino IDE and the ESP32 board support package.
