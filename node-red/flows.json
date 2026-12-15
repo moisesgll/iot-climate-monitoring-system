@@ -1,0 +1,559 @@
+[
+    {
+        "id": "118278a7c9c26ab8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "10edcd3bbffcfae1",
+        "type": "mqtt in",
+        "z": "118278a7c9c26ab8",
+        "name": "esp32",
+        "topic": "climatizacion/telemetria",
+        "qos": "0",
+        "datatype": "json",
+        "broker": "",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 280,
+        "wires": [
+            [
+                "ab24affc4c359a9d",
+                "eb74f3e71f5859e7"
+            ]
+        ]
+    },
+    {
+        "id": "ab24affc4c359a9d",
+        "type": "function",
+        "z": "118278a7c9c26ab8",
+        "name": "function 1",
+        "func": "let datos = msg.payload;\n\n// Si llega como texto JSON desde MQTT, convertirlo a objeto\nif (typeof datos === \"string\") {\n    try {\n        datos = JSON.parse(datos);\n    } catch (e) {\n        node.warn(\"El payload recibido no es un JSON válido: \" + datos);\n        return null;\n    }\n}\n\n// Comprobar que tenemos un objeto válido\nif (!datos || typeof datos !== \"object\") {\n    return null;\n}\n\nconst salida = new Array(9).fill(null);\n\n// 1. TEMPERATURA\nif (datos.dht_ok && Number.isFinite(datos.temperatura)) {\n    salida[0] = { payload: datos.temperatura };\n}\n\n// 2. HUMEDAD\nif (datos.dht_ok && Number.isFinite(datos.humedad)) {\n    salida[1] = { payload: datos.humedad };\n}\n\n// 3. LECTURA ADC DEL MQ-2\nif (datos.mq2_listo && Number.isFinite(datos.mq2_adc)) {\n    salida[2] = { payload: datos.mq2_adc };\n}\n\n// 4. VOLTAJE DEL MQ-2\nif (datos.mq2_listo && Number.isFinite(datos.mq2_voltaje)) {\n    salida[3] = { payload: datos.mq2_voltaje };\n}\n\n// 5. VELOCIDAD DEL VENTILADOR\nif (Number.isFinite(datos.ventilador_pct)) {\n    salida[4] = { payload: datos.ventilador_pct };\n}\n\n// 6. DETECCION DE FLAMA\nsalida[5] = {\n    payload: datos.flama ? \"FLAMA DETECTADA\" : \"SIN FLAMA\"\n};\n\n// 7. ESTADO DEL MQ-2\nsalida[6] = {\n    payload: !datos.mq2_listo\n        ? \"CALENTANDO / CALIBRANDO\"\n        : datos.mq2_alerta\n            ? \"ALERTA: GAS / HUMO\"\n            : \"NORMAL\"\n};\n\n// 8. ESTADO DE HUMEDAD\nsalida[7] = {\n    payload: datos.humedad_alta ? \"HUMEDAD ELEVADA\" : \"NORMAL\"\n};\n\n// 9. ESTADO DEL BUZZER\nsalida[8] = {\n    payload: datos.buzzer ? \"ACTIVADO\" : \"APAGADO\"\n};\n\nreturn salida;",
+        "outputs": 9,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 280,
+        "wires": [
+            [
+                "d966d42ccc8dc849"
+            ],
+            [
+                "767320966253855f"
+            ],
+            [
+                "1072e7612c8fee64"
+            ],
+            [
+                "cb894f8ea5c518d8"
+            ],
+            [
+                "45b98e912bbd7672"
+            ],
+            [
+                "7a69f0db03306ea3"
+            ],
+            [
+                "fdd5b29e4e986cc2"
+            ],
+            [
+                "fa439d4806617ab2"
+            ],
+            [
+                "ad7f429a3b790644"
+            ]
+        ]
+    },
+    {
+        "id": "d966d42ccc8dc849",
+        "type": "ui-gauge",
+        "z": "118278a7c9c26ab8",
+        "name": "Temperatura",
+        "group": "29605f65badab810",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Temperatura",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "25",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "30",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 550,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "767320966253855f",
+        "type": "ui-gauge",
+        "z": "118278a7c9c26ab8",
+        "name": "Humedad",
+        "group": "29605f65badab810",
+        "order": 5,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Humedad ambiental",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "30",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "60",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 560,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "1072e7612c8fee64",
+        "type": "ui-gauge",
+        "z": "118278a7c9c26ab8",
+        "name": "MQ2 ADC",
+        "group": "29605f65badab810",
+        "order": 4,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Lectura MQ-2",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ADC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1500",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2500",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "4095",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 560,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cb894f8ea5c518d8",
+        "type": "ui-gauge",
+        "z": "118278a7c9c26ab8",
+        "name": "MQ2 Voltaje",
+        "group": "29605f65badab810",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Voltaje MQ-2",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "V",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "3.3",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "5",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 570,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "45b98e912bbd7672",
+        "type": "ui-gauge",
+        "z": "118278a7c9c26ab8",
+        "name": "Ventilador",
+        "group": "29605f65badab810",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "rounded",
+        "title": "Velocidad del ventilador",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "50",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "100",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 560,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7a69f0db03306ea3",
+        "type": "ui-text",
+        "z": "118278a7c9c26ab8",
+        "group": "29605f65badab810",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Flama",
+        "label": "Detección de flama",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 550,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "fdd5b29e4e986cc2",
+        "type": "ui-text",
+        "z": "118278a7c9c26ab8",
+        "group": "29605f65badab810",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Gas y humo",
+        "label": "Alerta MQ-2",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 570,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "fa439d4806617ab2",
+        "type": "ui-text",
+        "z": "118278a7c9c26ab8",
+        "group": "29605f65badab810",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Humedad",
+        "label": "Humedad ambiental",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 560,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "ad7f429a3b790644",
+        "type": "ui-text",
+        "z": "118278a7c9c26ab8",
+        "group": "29605f65badab810",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Buzzer",
+        "label": "Alarma",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 560,
+        "y": 540,
+        "wires": []
+    },
+    {
+        "id": "eb74f3e71f5859e7",
+        "type": "debug",
+        "z": "118278a7c9c26ab8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 140,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "29605f65badab810",
+        "type": "ui-group",
+        "name": "Group 1",
+        "page": "69fd8b9208eb3f51",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "69fd8b9208eb3f51",
+        "type": "ui-page",
+        "name": "Page 1",
+        "ui": "badb0e24b01d1219",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "c3d52f405db28185",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "badb0e24b01d1219",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "c3d52f405db28185",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "b91d08e8167f100f",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.37.0"
+        }
+    }
+]
