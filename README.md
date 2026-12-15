@@ -1,4 +1,4 @@
-IoT Climate Monitoring and Control System
+oT Climate Monitoring and Control System
 An ESP32-S3-based IoT prototype for environmental monitoring, automatic ventilation control, and real-time alerts. The system measures temperature and relative humidity, monitors gas and smoke levels, detects infrared radiation with a YG1006 sensor, controls a DC fan and an active buzzer, and transmits telemetry over Wi-Fi using MQTT.
 
 Author: Moisés Gallardo
