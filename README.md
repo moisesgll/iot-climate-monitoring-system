@@ -4,6 +4,7 @@ An ESP32-S3-based IoT prototype for environmental monitoring, automatic ventilat
 Author: Moisés Gallardo
 
 Project Demonstration
+[Watch the full project demonstration](https://youtu.be/54S3yAZ5cBY)
 The demonstration video shows the physical prototype, its sensors and actuators, the automatic responses to the tested conditions, MQTT communication, and the Node-RED dashboard.
 
 Watch the full project demonstration on YouTube.
